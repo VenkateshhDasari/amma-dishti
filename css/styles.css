@@ -728,18 +728,18 @@ button {
 }
 .skin,
 .arm-hand {
-  fill: #c98b62;
+  fill: var(--skin, #c98b62);
 }
 .arm-skin {
   fill: none;
-  stroke: #c98b62;
+  stroke: var(--skin, #c98b62);
   stroke-width: 15;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 .arm-sleeve {
   fill: none;
-  stroke: var(--rose);
+  stroke: var(--blouse, var(--rose));
   stroke-width: 19;
   stroke-linecap: round;
 }
@@ -755,13 +755,13 @@ button {
   stroke: #e9b949;
 }
 .blouse {
-  fill: var(--rose);
+  fill: var(--blouse, var(--rose));
 }
 .saree {
-  fill: var(--teal);
+  fill: var(--dress, var(--teal));
 }
 .saree-dark {
-  fill: var(--teal-deep);
+  fill: var(--dress-dark, var(--teal-deep));
 }
 .saree-edge {
   fill: none;
@@ -792,7 +792,7 @@ button {
   stroke-width: 3;
 }
 .hair {
-  fill: #2a1f1a;
+  fill: var(--hair, #2a1f1a);
 }
 .jasmine circle {
   fill: #fffdf4;
@@ -1197,6 +1197,187 @@ button {
   color: #b42318;
   font-weight: 600;
   font-size: 0.9rem;
+}
+
+/* ------------------------------------------------------- kurta outfit -- */
+.wears-kurta .bangle {
+  display: none;
+}
+.wears-kurta .arm-sleeve {
+  stroke: var(--dress, var(--teal));
+}
+.pancha {
+  fill: #fffdf4;
+  stroke: #e9dfc4;
+  stroke-width: 1;
+}
+.pancha-fold {
+  fill: none;
+  stroke: #e2d6b5;
+  stroke-width: 2;
+}
+.kurta-line {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.45);
+  stroke-width: 2;
+}
+.gold-dots {
+  stroke: #e9b949;
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+
+/* ------------------------------------------------------- customise -- */
+.custom-chip {
+  border: 1.5px solid var(--line);
+  background: var(--card);
+  color: var(--teal-deep);
+}
+.customise .card {
+  margin-top: 14px;
+}
+.customise h2 {
+  color: var(--teal-deep);
+}
+.still {
+  animation: none;
+}
+.preview {
+  width: 190px;
+  margin: 6px auto 0;
+}
+.preview .stage {
+  max-height: none;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.chips button {
+  min-height: 44px;
+  padding: 0 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 999px;
+  border: 1.5px solid var(--line);
+  background: var(--bg);
+  font-weight: 600;
+}
+.chips button[aria-pressed='true'] {
+  border-color: var(--teal);
+  background: var(--teal);
+  color: #fff;
+}
+.dot {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  background: var(--c);
+}
+.swatches {
+  display: flex;
+  gap: 4px;
+}
+.swatch {
+  width: 40px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  display: grid;
+  place-items: center;
+}
+.swatch::before {
+  content: '';
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--c);
+  border: 1px solid rgba(0, 0, 0, 0.18);
+}
+.swatch[aria-pressed='true']::before {
+  box-shadow: 0 0 0 2px var(--card), 0 0 0 5px var(--teal);
+}
+.color-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.color-pick input {
+  width: 52px;
+  height: 44px;
+  padding: 3px;
+  border-radius: 12px;
+  border: 1.5px solid var(--line);
+  background: var(--card);
+  cursor: pointer;
+}
+.sub {
+  margin: -4px 0 10px;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.method-list {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+}
+.method-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+.method-list .m-name {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.method-list li.off .m-name {
+  opacity: 0.5;
+}
+.method-list .m-emoji {
+  font-size: 1.5rem;
+}
+.field textarea {
+  min-height: 96px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 1.5px solid var(--line);
+  background: var(--card);
+  color: inherit;
+  font: inherit;
+  line-height: 1.5;
+  resize: vertical;
+}
+.field textarea:focus {
+  border-color: var(--teal);
+  outline: none;
+}
+.note {
+  margin: 10px 0 0;
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+.status {
+  min-height: 1.5em;
+  margin: 6px 0 0;
+  text-align: center;
+  font-weight: 600;
+  color: #1d6b3b;
+}
+.status.bad {
+  color: #b42318;
+}
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 /* ------------------------------------------------------- settings sheet -- */

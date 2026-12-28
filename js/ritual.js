@@ -2,7 +2,8 @@
 // facing you and moves the item around you with her hand, with counts,
 // voice and bell. Pause, restart and close all work at any moment.
 
-import { PHASES, COUNTS, UI } from './data.js';
+import { PHASES, COUNTS, COUNT_KEYS, UI } from './data.js';
+import { txt, getCustom, personName } from './custom.js';
 import {
   say,
   pauseVoice,
@@ -17,12 +18,9 @@ import {
 } from './sound.js';
 
 const CANCEL = Symbol('cancel');
-const COUNT_KEYS = ['one', 'two', 'three'];
 const SVGNS = 'http://www.w3.org/2000/svg';
 const TRAIL = 14;
-const SWEEPS_PER_PHASE = 3;
 const SWEEP_PHASES = ['around', 'left', 'right'];
-const TOTAL_SWEEPS = SWEEP_PHASES.length * SWEEPS_PER_PHASE;
 
 // Amma's figure, in SVG units (viewBox 300 × 420). She faces you, so her
 // right hand is on the left of the screen, which is your left side.
@@ -41,7 +39,9 @@ const esc = (s) =>
 
 function bi(obj, lang) {
   const other = lang === 'te' ? 'en' : 'te';
-  return `<span class="pri">${esc(obj[lang])}</span><span class="sec">${esc(obj[other])}</span>`;
+  const pri = txt(obj, lang);
+  const sec = txt(obj, other);
+  return `<span class="pri">${esc(pri)}</span>${sec === pri ? '' : `<span class="sec">${esc(sec)}</span>`}`;
 }
 
 const easeInOut = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
@@ -70,14 +70,107 @@ const armSvg = (side) => `
       <circle class="arm-hand" r="8.5"/>
     </g>`;
 
+// Bends the elbow outwards and down, on whichever side the arm is.
+const OUTWARD = {
+  right: (e) => -e.x + 0.35 * e.y,
+  left: (e) => e.x + 0.35 * e.y,
+};
+const f = (n) => n.toFixed(1);
+
+/** Finds the arms inside `root`; returns pose(side, target) → where the hand ended up. */
+function createArms(root) {
+  const els = {};
+  for (const side of ['right', 'left']) {
+    const g = root.querySelector(`.arm[data-arm="${side}"]`);
+    els[side] = {
+      skin: g.querySelector('.arm-skin'),
+      sleeve: g.querySelector('.arm-sleeve'),
+      bangles: [...g.querySelectorAll('.bangle')],
+      hand: g.querySelector('.arm-hand'),
+    };
+  }
+  return (side, target) => {
+    const s = SHOULDER[side];
+    const el = els[side];
+    const { elbow, hand } = solveArm(s, target, OUTWARD[side]);
+    el.skin.setAttribute('d', `M${f(s.x)} ${f(s.y)} L${f(elbow.x)} ${f(elbow.y)} L${f(hand.x)} ${f(hand.y)}`);
+    el.sleeve.setAttribute(
+      'd',
+      `M${f(s.x)} ${f(s.y)} L${f(s.x + (elbow.x - s.x) * 0.36)} ${f(s.y + (elbow.y - s.y) * 0.36)}`,
+    );
+    const fx = hand.x - elbow.x;
+    const fy = hand.y - elbow.y;
+    const len = Math.hypot(fx, fy) || 1;
+    const nx = (-fy / len) * 8.6;
+    const ny = (fx / len) * 8.6;
+    [0.7, 0.77, 0.84].forEach((k, i) => {
+      const bx = elbow.x + fx * k;
+      const by = elbow.y + fy * k;
+      const b = el.bangles[i];
+      b.setAttribute('x1', f(bx + nx));
+      b.setAttribute('y1', f(by + ny));
+      b.setAttribute('x2', f(bx - nx));
+      b.setAttribute('y2', f(by - ny));
+    });
+    el.hand.setAttribute('cx', f(hand.x));
+    el.hand.setAttribute('cy', f(hand.y));
+    return hand;
+  };
+}
+
+/** A still figure for the Customise screen. */
+export function mountFigure(root, photo) {
+  root.innerHTML = stageSvg(photo, '🧿');
+  const pose = createArms(root);
+  pose('left', REST.left);
+  const hand = pose('right', BLESS);
+  root.querySelector('.item').setAttribute('transform', `translate(${f(hand.x)} ${f(hand.y - 6)})`);
+}
+
+const SAREE = `
+    <!-- pallu hanging behind the shoulder -->
+    <path class="saree-dark" d="M184 176 Q214 222 212 322 L196 320 Q198 232 176 190 Z"/>
+
+    <!-- saree skirt with pleats and a marigold border -->
+    <path class="saree" d="M108 244 Q150 254 192 244 L224 404 Q150 415 76 404 Z"/>
+    <path class="pleat" d="M141 262 L129 402 M150 262 L150 406 M159 262 L171 402"/>
+    <path class="saree-border" d="M79 390 Q150 401 221 390 L224 404 Q150 415 76 404 Z"/>
+    <path class="border-dots" d="M92 397 h0.1 M110 399 h0.1 M128 401 h0.1 M146 402 h0.1 M164 401 h0.1 M182 400 h0.1 M200 398 h0.1"/>
+
+    <!-- blouse, waist belt and pallu across the front -->
+    <rect class="skin" x="141" y="134" width="18" height="30" rx="8"/>
+    <path class="blouse" d="M110 174 Q150 156 190 174 L196 248 Q150 257 104 248 Z"/>
+    <path class="saree-dark" d="M172 166 L198 178 L136 262 L108 251 Z"/>
+    <path class="saree-edge" d="M198 178 L136 262"/>
+    <path class="vaddanam" d="M104 242 Q150 252 196 242 L197 251 Q150 262 103 251 Z"/>
+    <circle class="gold" cx="150" cy="252" r="4.5"/>
+    <path class="necklace" d="M134 158 Q150 180 166 158"/>
+    <circle class="gold" cx="150" cy="176" r="4"/>`;
+
+const KURTA = `
+    <!-- pancha with a border -->
+    <path class="pancha" d="M108 300 Q150 312 192 300 L208 404 Q150 415 92 404 Z"/>
+    <path class="pancha-fold" d="M150 312 L143 408 M160 312 L166 406 M136 312 L122 405"/>
+    <path class="saree-border" d="M94 392 Q150 403 206 392 L208 404 Q150 415 92 404 Z"/>
+
+    <!-- kurta with a placket, and a kanduva over the shoulder -->
+    <rect class="skin" x="141" y="134" width="18" height="34" rx="8"/>
+    <path class="saree" d="M110 174 L138 162 Q150 176 162 162 L190 174 L202 326 Q150 340 98 326 Z"/>
+    <path class="kurta-line" d="M150 172 V226 M138 162 Q150 176 162 162"/>
+    <path class="gold-dots" d="M150 184 h0.1 M150 199 h0.1 M150 214 h0.1"/>
+    <path class="pancha" d="M168 164 L190 174 L198 306 L176 309 Z"/>
+    <path class="saree-border" d="M197 292 L198 306 L176 309 L175 295 Z"/>
+    <path class="saree-edge" d="M168 164 L176 309"/>`;
+
 function stageSvg(photo, emoji) {
+  const saree = getCustom().outfit === 'saree';
   const jasmine = Array.from({ length: 6 }, (_, i) => {
     const a = (-0.62 + i * 0.13) * Math.PI; // a half-crown over the top-right of her head
     return `<circle cx="${(FACE.x + 47 * Math.cos(a)).toFixed(1)}" cy="${(FACE.y + 47 * Math.sin(a)).toFixed(1)}" r="4.2"/>`;
   }).join('');
 
   return `
-<svg viewBox="0 0 300 420" role="img" aria-label="Amma doing dishti">
+<svg viewBox="0 0 300 420" role="img" class="figure ${saree ? 'wears-saree' : 'wears-kurta'}" aria-label="${esc(personName().en)} doing dishti">
   <defs>
     <clipPath id="face-clip"><circle cx="${FACE.x}" cy="${FACE.y}" r="${FACE.r}"/></clipPath>
     <radialGradient id="halo" cx="50%" cy="50%" r="50%">
@@ -98,28 +191,11 @@ function stageSvg(photo, emoji) {
   <g class="amma" aria-hidden="true">
     <ellipse class="amma-shadow" cx="150" cy="410" rx="82" ry="9"/>
 
-    <!-- pallu hanging behind her shoulder -->
-    <path class="saree-dark" d="M184 176 Q214 222 212 322 L196 320 Q198 232 176 190 Z"/>
-
-    <!-- saree skirt with pleats and a marigold border -->
-    <path class="saree" d="M108 244 Q150 254 192 244 L224 404 Q150 415 76 404 Z"/>
-    <path class="pleat" d="M141 262 L129 402 M150 262 L150 406 M159 262 L171 402"/>
-    <path class="saree-border" d="M79 390 Q150 401 221 390 L224 404 Q150 415 76 404 Z"/>
-    <path class="border-dots" d="M92 397 h0.1 M110 399 h0.1 M128 401 h0.1 M146 402 h0.1 M164 401 h0.1 M182 400 h0.1 M200 398 h0.1"/>
-
-    <!-- blouse, waist belt and pallu across the front -->
-    <rect class="skin" x="141" y="134" width="18" height="30" rx="8"/>
-    <path class="blouse" d="M110 174 Q150 156 190 174 L196 248 Q150 257 104 248 Z"/>
-    <path class="saree-dark" d="M172 166 L198 178 L136 262 L108 251 Z"/>
-    <path class="saree-edge" d="M198 178 L136 262"/>
-    <path class="vaddanam" d="M104 242 Q150 252 196 242 L197 251 Q150 262 103 251 Z"/>
-    <circle class="gold" cx="150" cy="252" r="4.5"/>
-    <path class="necklace" d="M134 158 Q150 180 166 158"/>
-    <circle class="gold" cx="150" cy="176" r="4"/>
+    ${saree ? SAREE : KURTA}
 
     <!-- hair, jasmine and Amma's face from the uploaded photo -->
-    <circle class="hair" cx="${FACE.x}" cy="${FACE.y - 2}" r="${FACE.r + 6}"/>
-    <g class="jasmine">${jasmine}</g>
+    <circle class="hair" cx="${FACE.x}" cy="${FACE.y - 2}" r="${FACE.r + (saree ? 6 : 4)}"/>
+    ${saree ? `<g class="jasmine">${jasmine}</g>` : ''}
     <circle class="face-bg" cx="${FACE.x}" cy="${FACE.y}" r="${FACE.r}"/>
     <image href="${esc(photo)}" x="${FACE.x - FACE.r}" y="${FACE.y - FACE.r}" width="${FACE.r * 2}" height="${FACE.r * 2}" clip-path="url(#face-clip)" preserveAspectRatio="xMidYMid slice"/>
     <circle class="face-ring" cx="${FACE.x}" cy="${FACE.y}" r="${FACE.r + 1}"/>
@@ -134,7 +210,7 @@ function stageSvg(photo, emoji) {
 
     <g class="item">
       <circle class="item-glow" r="22"/>
-      <text class="item-emoji" y="2" font-size="28" text-anchor="middle" dominant-baseline="central">${emoji}</text>
+      <text class="item-emoji" y="2" font-size="28" text-anchor="middle" dominant-baseline="central">${esc(emoji)}</text>
     </g>
   </g>
 </svg>`;
@@ -146,6 +222,9 @@ export function mountRitual(root, { method, photo, settings, onSettings, onDone,
   let bellOn = settings.bell;
   const bgOn = settings.bgVoice !== false;
   const slow = settings.speed === 'slow' ? 1.5 : 1;
+  const rounds = getCustom().rounds;
+  const totalSweeps = SWEEP_PHASES.length * rounds;
+  const countKeys = COUNT_KEYS.slice(0, rounds);
 
   root.innerHTML = `
 <section class="screen ritual">
@@ -171,7 +250,7 @@ export function mountRitual(root, { method, photo, settings, onSettings, onDone,
 
   <div class="progress">
     <div class="bar"><span></span></div>
-    <output>0 / ${TOTAL_SWEEPS}</output>
+    <output>0 / ${totalSweeps}</output>
   </div>
 
   <div class="finish-card card">
@@ -249,65 +328,16 @@ export function mountRitual(root, { method, photo, settings, onSettings, onDone,
   }
 
   // ----------------------------------------------------- drawing --
-  const armEls = Object.fromEntries(
-    ['right', 'left'].map((side) => {
-      const g = root.querySelector(`.arm[data-arm="${side}"]`);
-      return [
-        side,
-        {
-          skin: g.querySelector('.arm-skin'),
-          sleeve: g.querySelector('.arm-sleeve'),
-          bangles: [...g.querySelectorAll('.bangle')],
-          hand: g.querySelector('.arm-hand'),
-        },
-      ];
-    }),
-  );
-  const outward = {
-    right: (e) => -e.x + 0.35 * e.y, // her right elbow bends out to the left and down
-    left: (e) => e.x + 0.35 * e.y,
-  };
-  const f = (n) => n.toFixed(1);
+  const poseArm = createArms(root);
   let cur = { right: { ...REST.right }, left: { ...REST.left }, side: 'right' };
-
-  function paintArm(side, { elbow, hand }) {
-    const s = SHOULDER[side];
-    const el = armEls[side];
-    el.skin.setAttribute('d', `M${f(s.x)} ${f(s.y)} L${f(elbow.x)} ${f(elbow.y)} L${f(hand.x)} ${f(hand.y)}`);
-    el.sleeve.setAttribute(
-      'd',
-      `M${f(s.x)} ${f(s.y)} L${f(s.x + (elbow.x - s.x) * 0.36)} ${f(s.y + (elbow.y - s.y) * 0.36)}`,
-    );
-    const fx = hand.x - elbow.x;
-    const fy = hand.y - elbow.y;
-    const len = Math.hypot(fx, fy) || 1;
-    const nx = (-fy / len) * 8.6;
-    const ny = (fx / len) * 8.6;
-    [0.7, 0.77, 0.84].forEach((k, i) => {
-      const bx = elbow.x + fx * k;
-      const by = elbow.y + fy * k;
-      const b = el.bangles[i];
-      b.setAttribute('x1', f(bx + nx));
-      b.setAttribute('y1', f(by + ny));
-      b.setAttribute('x2', f(bx - nx));
-      b.setAttribute('y2', f(by - ny));
-    });
-    el.hand.setAttribute('cx', f(hand.x));
-    el.hand.setAttribute('cy', f(hand.y));
-  }
 
   /** Draws both arms for `pose`; the item sits in the hand named by pose.side. */
   function draw(pose, { trail: withTrail = false, handover = null } = {}) {
     cur = { right: { ...pose.right }, left: { ...pose.left }, side: pose.side };
-    const hands = {
-      right: solveArm(SHOULDER.right, pose.right, outward.right),
-      left: solveArm(SHOULDER.left, pose.left, outward.left),
-    };
-    paintArm('right', hands.right);
-    paintArm('left', hands.left);
-    let at = hands[pose.side].hand;
+    const hands = { right: poseArm('right', pose.right), left: poseArm('left', pose.left) };
+    let at = hands[pose.side];
     if (handover) {
-      const a = hands[handover.from].hand;
+      const a = hands[handover.from];
       at = { x: a.x + (at.x - a.x) * handover.e, y: a.y + (at.y - a.y) * handover.e };
     }
     placeItem(at.x, at.y - 6, withTrail);
@@ -375,7 +405,7 @@ export function mountRitual(root, { method, photo, settings, onSettings, onDone,
   function setPhase(key) {
     const p = PHASES[key];
     titleEl.innerHTML = bi(p.title, lang);
-    hintEl.textContent = p.hint[lang];
+    hintEl.textContent = txt(p.hint, lang);
     guides.forEach((g) => g.classList.toggle('on', g.dataset.guide === key));
     sideLabels.forEach((l) => l.classList.toggle('on', l.dataset.side === key));
     countEl.classList.remove('on');
@@ -383,7 +413,7 @@ export function mountRitual(root, { method, photo, settings, onSettings, onDone,
 
   function setCount(i) {
     $('.count-word').textContent = COUNTS[i][lang];
-    $('.count-num').textContent = `${i + 1}/3`;
+    $('.count-num').textContent = `${i + 1}/${rounds}`;
     countEl.classList.remove('on');
     void countEl.offsetWidth; // restart the pop animation
     countEl.classList.add('on');
@@ -391,8 +421,8 @@ export function mountRitual(root, { method, photo, settings, onSettings, onDone,
 
   function setProgress(n) {
     sweepsDone = n;
-    barEl.style.width = `${(n / TOTAL_SWEEPS) * 100}%`;
-    progEl.textContent = `${n} / ${TOTAL_SWEEPS}`;
+    barEl.style.width = `${(n / totalSweeps) * 100}%`;
+    progEl.textContent = `${n} / ${totalSweeps}`;
   }
 
   function popThoo(i) {
@@ -424,14 +454,14 @@ export function mountRitual(root, { method, photo, settings, onSettings, onDone,
       await moveTo(phasePose(phase, 0), 800, my);
       await Promise.all([speak(phase, my), wait(1400 * slow, my)]);
 
-      for (let i = 0; i < SWEEPS_PER_PHASE; i++) {
+      for (let i = 0; i < rounds; i++) {
         setCount(i);
-        say(COUNT_KEYS[i], { enabled: voiceOn });
+        say(countKeys[i], { enabled: voiceOn });
         const ms = (phase === 'around' ? 3000 : 2600) * slow;
         await animate(ms, (t) => draw(phasePose(phase, t), { trail: true }), my);
         ring({ enabled: bellOn, strength: 0.6 });
         setProgress(++n);
-        if (phase !== 'around' && i < SWEEPS_PER_PHASE - 1) {
+        if (phase !== 'around' && i < rounds - 1) {
           // Lift the hand back up for the next sweep.
           clearTrail();
           await animate(650 * slow, (t) => draw(phasePose(phase, 1 - t)), my);
@@ -576,7 +606,7 @@ export function mountRitual(root, { method, photo, settings, onSettings, onDone,
   }
 
   unlockAudio();
-  preloadVoices(['welcome', ...SWEEP_PHASES, ...COUNT_KEYS, 'spit', 'finish_' + method.id]);
+  preloadVoices(['welcome', ...SWEEP_PHASES, ...countKeys, 'spit', 'finish_' + method.id]);
   keepAwake();
   start();
 

@@ -16,6 +16,8 @@ import { tuneClip, createVoiceChain } from './voicefx.js';
 const AUDIO_DIR = 'audio/';
 
 const defaultFiles = new Map(); // cue key -> file name in audio/
+export const BG_KEY = 'background'; // the user's own background sound in IndexedDB
+
 const ammaKeys = new Set(); // cue keys Amma has recorded
 const cache = new Map(); // 'amma:key' | 'default:key' -> Promise<AudioBuffer|null>
 let current = null; // { src?, resolve, timer? }
@@ -109,7 +111,6 @@ export async function refreshAmmaKeys() {
 
 export const hasAmma = (key) => ammaKeys.has(key);
 export const hasDefault = (key) => defaultFiles.has(key);
-export const ammaCount = () => ammaKeys.size;
 
 /** Forget the cached version of Amma's clip after it is re-recorded or removed. */
 export function forgetAmma(key) {
@@ -239,17 +240,35 @@ export function stopVoice() {
 
 // ----------------------------------------------------------- background --
 
-export const hasBackground = () => !!backgroundFile;
+/** Forget the loaded background after the user changes it. */
+export function forgetBackground() {
+  stopBackground(0.2);
+  bgBuffer = null;
+}
+
+/** The user's own sound (levelled like every other clip), else the site's file. */
+async function loadBackground() {
+  if (ammaKeys.has(BG_KEY)) {
+    const rec = await getClip(BG_KEY);
+    const tuned = rec && (await decodeAndTune(rec.data)).tuned;
+    if (tuned) return tuned;
+  }
+  if (!backgroundFile) return null;
+  const res = await fetch(AUDIO_DIR + backgroundFile);
+  return res.ok ? ctx.decodeAudioData(await res.arrayBuffer()) : null;
+}
+
+let bgRequest = 0; // so a stop during loading is respected
 
 /** Fades in the background voice, looping, until stopBackground(). */
 export async function startBackground() {
-  if (!backgroundFile || bg) return;
+  if ((!backgroundFile && !ammaKeys.has(BG_KEY)) || bg) return;
+  const mine = ++bgRequest;
   ensureCtx();
   if (!bgBuffer) {
     try {
-      const res = await fetch(AUDIO_DIR + backgroundFile);
-      if (!res.ok) return;
-      const decoded = await ctx.decodeAudioData(await res.arrayBuffer());
+      const decoded = await loadBackground();
+      if (!decoded) return;
       // Add a short pause at the end so each loop breathes.
       bgBuffer = ctx.createBuffer(decoded.numberOfChannels, decoded.length + Math.round(BG_GAP * decoded.sampleRate), decoded.sampleRate);
       for (let ch = 0; ch < decoded.numberOfChannels; ch++) bgBuffer.copyToChannel(decoded.getChannelData(ch), ch);
@@ -257,7 +276,7 @@ export async function startBackground() {
       return;
     }
   }
-  if (bg) return; // started twice while loading
+  if (bg || mine !== bgRequest) return; // started twice, or stopped, while loading
   const src = ctx.createBufferSource();
   src.buffer = bgBuffer;
   src.loop = true;
@@ -272,6 +291,7 @@ export async function startBackground() {
 }
 
 export function stopBackground(fade = 1.2) {
+  bgRequest++;
   if (!bg || !ctx) return;
   const { src, gain } = bg;
   bg = null;

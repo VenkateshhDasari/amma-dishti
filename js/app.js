@@ -2,12 +2,24 @@
 // button works:  #/  #/setup  #/voice  #/voice/first
 //                #/m/<id>  #/m/<id>/stand  #/m/<id>/go  #/m/<id>/done
 
-import { UI, METHODS, VOICE_SCRIPT, VOICE_GROUPS } from './data.js';
+import { UI } from './data.js';
+import {
+  txt,
+  raw,
+  personName,
+  getCustom,
+  applyLook,
+  resetCustom,
+  allMethods,
+  visibleMethods,
+  voiceScript,
+  voiceGroups,
+} from './custom.js';
+import { customise, methodForm, importShared } from './customise.js';
 import { getSettings, setSettings, getPhoto, setPhoto, clearAll } from './store.js';
 import {
   initVoices,
   refreshAmmaKeys,
-  ammaCount,
   hasAmma,
   hasDefault,
   forgetAmma,
@@ -22,7 +34,6 @@ import { canRecord, startRecording } from './recorder.js';
 import { loadImage, createCropper } from './cropper.js';
 import { mountRitual } from './ritual.js';
 
-const TOTAL_CUES = Object.keys(VOICE_SCRIPT).length;
 const MAX_CLIP_SECONDS = 45;
 
 const app = document.getElementById('app');
@@ -36,13 +47,16 @@ const esc = (s) =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 const other = () => (settings.lang === 'te' ? 'en' : 'te');
-const t = (obj) => obj[settings.lang];
-const bi = (obj) => `<span class="pri">${esc(obj[settings.lang])}</span><span class="sec">${esc(obj[other()])}</span>`;
+const t = (obj) => txt(obj, settings.lang);
+const bi = (obj) => {
+  const pri = t(obj);
+  const sec = txt(obj, other());
+  return `<span class="pri">${esc(pri)}</span>${sec === pri ? '' : `<span class="sec">${esc(sec)}</span>`}`;
+};
 
-function ammaName() {
-  const n = (settings.ammaName || '').trim();
-  return { te: n || 'అమ్మ', en: n || 'Amma' };
-}
+const totalCues = () => Object.keys(voiceScript()).length;
+const ammaCount = () => Object.keys(voiceScript()).filter(hasAmma).length;
+
 
 function go(hash) {
   if (location.hash === hash) render();
@@ -60,8 +74,10 @@ function parse() {
   const parts = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
   if (parts[0] === 'setup') return { name: 'setup' };
   if (parts[0] === 'voice') return { name: 'voice', first: parts[1] === 'first' };
+  if (parts[0] === 'custom') return parts[1] === 'method' ? { name: 'methodForm', id: parts[2] } : { name: 'customise' };
+  if (parts[0] === 'import') return { name: 'importShared', code: parts[1] };
   if (parts[0] === 'm') {
-    const method = METHODS.find((m) => m.id === parts[1]);
+    const method = allMethods().find((m) => m.id === parts[1]);
     if (!method) return { name: 'home' };
     const step = parts[2] || 'detail';
     return { name: step, method };
@@ -75,14 +91,29 @@ function render() {
   if (!keepVoice) stopVoice();
   keepVoice = false;
   document.documentElement.lang = settings.lang;
+  document.title = `${txt(UI.appName, 'te')} · ${txt(UI.appName, 'en')}`;
 
   const route = parse();
-  if (!getPhoto() && route.name !== 'setup') {
+  if (!getPhoto() && route.name !== 'setup' && route.name !== 'importShared') {
     location.replace('#/setup');
     return;
   }
 
-  const screens = { home, setup, voice, detail, stand, go: ritual, done };
+  const custom = (screen) => (r) => {
+    cleanup = screen(app, r, { t, bi, esc, go, getSettings: () => settings, updateSettings, photo: getPhoto() });
+  };
+  const screens = {
+    home,
+    setup,
+    voice,
+    detail,
+    stand,
+    go: ritual,
+    done,
+    customise: custom(customise),
+    methodForm: custom(methodForm),
+    importShared: custom(importShared),
+  };
   (screens[route.name] || home)(route);
   window.scrollTo(0, 0);
 }
@@ -100,29 +131,30 @@ function home() {
 
   <header class="hero">
     <button class="amma-photo" data-act="photo" aria-label="${esc(t(UI.changePhoto))}">
-      <img src="${esc(photo)}" alt="${esc(ammaName()[settings.lang])}" />
+      <img src="${esc(photo)}" alt="${esc(personName()[settings.lang])}" />
       <span class="edit" aria-hidden="true">✎</span>
     </button>
-    <h1 class="title">${esc(UI.appName.te)}</h1>
-    <p class="title-en">${esc(UI.appName.en)}</p>
+    <h1 class="title">${esc(txt(UI.appName, 'te'))}</h1>
+    <p class="title-en">${esc(txt(UI.appName, 'en'))}</p>
     <p class="tagline bi center">${bi(UI.tagline)}</p>
     <button class="voice-chip ${ammaCount() ? 'has' : ''}" data-act="voice">
       <span aria-hidden="true">🎙️</span>
       ${
         ammaCount()
-          ? `${esc(t(UI.voiceChip))} · ${ammaCount()}/${TOTAL_CUES}`
+          ? `${esc(t(UI.voiceChip))} · ${ammaCount()}/${totalCues()}`
           : esc(t(UI.voiceChipAdd))
       }
     </button>
+    <button class="voice-chip custom-chip" data-act="custom"><span aria-hidden="true">🎨</span> ${esc(t(UI.customise))}</button>
   </header>
 
   <h2 class="section-q bi center">${bi(UI.chooseMethod)}</h2>
   <ul class="methods">
-    ${METHODS.map(
+    ${visibleMethods().map(
       (m) => `
     <li>
       <button class="method" data-method="${m.id}">
-        <span class="emoji" aria-hidden="true">${m.emoji}</span>
+        <span class="emoji" aria-hidden="true">${esc(m.emoji)}</span>
         <span class="bi">${bi(m.name)}</span>
         <span class="arrow" aria-hidden="true">›</span>
       </button>
@@ -145,6 +177,7 @@ function home() {
     if (el.dataset.act === 'settings') openSettings();
     if (el.dataset.act === 'photo') go('#/setup');
     if (el.dataset.act === 'voice') go('#/voice');
+    if (el.dataset.act === 'custom') go('#/custom');
   };
   app.addEventListener('click', onClick);
   cleanup = () => app.removeEventListener('click', onClick);
@@ -272,15 +305,16 @@ function setup() {
 function voice({ first }) {
   if (!settings.voiceIntroSeen) updateSettings({ voiceIntroSeen: true });
   const recOk = canRecord();
-  const methodFor = (key) => METHODS.find((m) => 'finish_' + m.id === key);
+  const script = voiceScript();
+  const methodFor = (key) => visibleMethods().find((m) => 'finish_' + m.id === key);
 
   const cue = (key) => {
-    const line = VOICE_SCRIPT[key];
+    const line = script[key];
     const m = methodFor(key);
     return `
     <li class="cue" data-key="${key}">
-      ${m ? `<span class="cue-method">${m.emoji} ${esc(t(m.name))}</span>` : ''}
-      <p class="cue-line bi"><span class="pri">“${esc(line.te)}”</span><span class="sec">${esc(line.en)}</span></p>
+      ${m ? `<span class="cue-method">${esc(m.emoji)} ${esc(t(m.name))}</span>` : ''}
+      <p class="cue-line bi"><span class="pri">“${esc(txt(line, 'te'))}”</span>${line.raw ? '' : `<span class="sec">${esc(txt(line, 'en'))}</span>`}</p>
       <div class="cue-row">
         <span class="badge" data-badge></span>
         <span class="rec-time" aria-live="polite"></span>
@@ -302,7 +336,7 @@ function voice({ first }) {
 <section class="screen voice-screen">
   <div class="topbar">
     <button class="chip-btn" data-act="back">← ${esc(t(UI.back))}</button>
-    <span class="pill"><b class="v-count">${ammaCount()}</b>/${TOTAL_CUES} ${esc(t(UI.recordedOf))}</span>
+    <span class="pill"><b class="v-count">${ammaCount()}</b>/${totalCues()} ${esc(t(UI.recordedOf))}</span>
   </div>
 
   <header class="voice-head">
@@ -332,7 +366,7 @@ function voice({ first }) {
 
   <input type="file" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.opus" id="audio-file" hidden />
 
-  ${VOICE_GROUPS.map(
+  ${voiceGroups().map(
     (g) => `
   <h2 class="group-title bi">${bi(g.title)}</h2>
   <ul class="cues">${g.keys.map(cue).join('')}</ul>`,
@@ -427,7 +461,7 @@ function voice({ first }) {
       timeEl.textContent = '0:00';
 
       const blob = await session.result;
-      recording = null;
+      if (recording?.stop === session.stop) recording = null; // another line may already be recording
       li.classList.remove('recording');
       li.style.removeProperty('--level');
       btn.querySelector('.ico').textContent = '🎙️';
@@ -507,7 +541,7 @@ function detail({ method: m }) {
   </div>
 
   <header class="method-head">
-    <div class="big-emoji" aria-hidden="true">${m.emoji}</div>
+    <div class="big-emoji" aria-hidden="true">${esc(m.emoji)}</div>
     <h1 class="bi center">${bi(m.name)}</h1>
   </header>
 
@@ -572,7 +606,7 @@ function stand({ method: m }) {
   <p class="stand-body bi center">${bi(UI.mirrorNote)}</p>
 
   <div class="hold">
-    <span class="emoji" aria-hidden="true">${m.emoji}</span>
+    <span class="emoji" aria-hidden="true">${esc(m.emoji)}</span>
     <span><small>${esc(t(UI.holdIn))}</small><span class="bi">${bi(m.holding)}</span></span>
   </div>
 
@@ -610,8 +644,9 @@ function ritual({ method: m }) {
 // ------------------------------------------------------------- done --
 
 function done({ method: m }) {
-  const name = ammaName();
-  const blessing = {
+  const name = personName();
+  const own = getCustom().blessing;
+  const blessing = own ? raw(own) : {
     te: `${name.te} ఆశీర్వాదం ఎప్పుడూ నీతోనే. నవ్వుతూ ఉండు.`,
     en: `${name.en}'s blessings are always with you. Keep smiling.`,
   };
@@ -693,16 +728,25 @@ function openSettings() {
 
   <div class="row">
     <span class="label">${esc(t(UI.voiceChip))}</span>
-    <button class="small-btn" data-act="voice">🎙️ ${ammaCount()}/${TOTAL_CUES} · ${esc(t(UI.manage))}</button>
+    <button class="small-btn" data-act="voice">🎙️ ${ammaCount()}/${totalCues()} · ${esc(t(UI.manage))}</button>
   </div>
 
   <div class="row">
+    <span class="label">${esc(t(UI.look))}, ${esc(t(UI.methods))}</span>
+    <button class="small-btn" data-act="custom">🎨 ${esc(t(UI.edit))}</button>
+  </div>
+
+  ${
+    Object.keys(voiceScript()).some(hasDefault) // only a choice when the site ships its own clips
+      ? `<div class="row">
     <span class="label">${esc(t(UI.whoseVoice))}</span>
     ${seg('voiceSource', [
       ['amma', t(UI.ammaVoiceShort)],
       ['default', t(UI.defaultVoiceShort)],
     ])}
-  </div>
+  </div>`
+      : ''
+  }
 
   <div class="row">
     <label class="label" for="sw-voice">${esc(t(UI.voiceOn))}</label>
@@ -756,8 +800,14 @@ function openSettings() {
       close();
       go('#/voice');
     }
+    if (el.dataset.act === 'custom') {
+      close();
+      go('#/custom');
+    }
     if (el.dataset.act === 'clear' && confirm(t(UI.clearConfirm))) {
+      nameInput.value = ''; // close() saves the name field, so empty it first
       clearAll();
+      resetCustom();
       clearClips().then(refreshAmmaKeys);
       settings = getSettings();
       close();
@@ -788,6 +838,7 @@ window.addEventListener('hashchange', render);
 for (const type of ['pointerdown', 'touchend', 'keydown']) {
   document.addEventListener(type, unlockAudio, { capture: true, passive: true });
 }
+applyLook();
 initVoices().finally(render);
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') {

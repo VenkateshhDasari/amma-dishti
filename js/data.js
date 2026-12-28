@@ -5,7 +5,7 @@ export const UI = {
   appName: { te: 'అమ్మ దిష్టి', en: 'Amma Dishti' },
   tagline: {
     te: 'అమ్మ దగ్గర లేకపోయినా, అమ్మ దిష్టి నీతోనే',
-    en: 'Amma may be far away, but her care is always with you',
+    en: 'Amma may be far away, but the care is always with you',
   },
   chooseMethod: { te: 'ఈ రోజు దేనితో దిష్టి తీద్దాం?', en: 'What shall we use today?' },
   back: { te: 'వెనక్కి', en: 'Back' },
@@ -14,12 +14,12 @@ export const UI = {
   setupTitle: { te: 'ముందు అమ్మ ఫోటో పెట్టు', en: "First, add Amma's photo" },
   setupSub: {
     te: 'దిష్టి తీసేటప్పుడు అమ్మ నీతో ఉన్నట్టే అనిపిస్తుంది',
-    en: "It will feel like she's right there with you",
+    en: 'It will feel like Amma is right there with you',
   },
   addPhoto: { te: 'ఫోటో ఎంచుకో', en: 'Choose a photo' },
   changePhoto: { te: 'వేరే ఫోటో', en: 'Pick another' },
-  dragHint: { te: 'ముఖం మధ్యలో వచ్చేలా జరుపు, జూమ్ చెయ్యి', en: 'Drag and zoom so her face is in the centre' },
-  ammaNameLabel: { te: 'అమ్మని ఏమని పిలుస్తావు?', en: 'What do you call her?' },
+  dragHint: { te: 'ముఖం మధ్యలో వచ్చేలా జరుపు, జూమ్ చెయ్యి', en: 'Drag and zoom so the face is in the centre' },
+  ammaNameLabel: { te: 'ఏమని పిలుస్తావు?', en: 'What name do you use?' },
   ammaNamePlaceholder: { te: 'అమ్మ', en: 'Amma' },
   savePhoto: { te: 'సరే, ఇదే', en: 'Save' },
   privacy: {
@@ -44,8 +44,8 @@ export const UI = {
     en: 'Prop the phone up so you can see the screen, then stand about an arm’s length away.',
   },
   mirrorNote: {
-    te: 'స్క్రీన్ మీద బొమ్మ అద్దంలో నువ్వు లాగా. అది ఎలా చేస్తే నువ్వూ అలాగే చెయ్యి.',
-    en: 'The figure on screen is you, like a mirror. Just copy what it does.',
+    te: 'స్క్రీన్ మీద అమ్మ చెయ్యి ఎటు వెళ్తే, నీ చెయ్యీ అటే తిప్పు.',
+    en: 'Watch Amma on the screen and move your hand the same way.',
   },
   holdIn: { te: 'కుడి చేతిలో పట్టుకో:', en: 'Hold in your right hand:' },
   begin: { te: 'మొదలుపెడదాం', en: "Let's begin" },
@@ -84,8 +84,8 @@ export const UI = {
   normal: { te: 'మామూలుగా', en: 'Normal' },
   clearAll: { te: 'అన్నీ తుడిచెయ్యి', en: 'Erase everything' },
   clearConfirm: {
-    te: 'అమ్మ ఫోటో, సెట్టింగ్స్ అన్నీ తీసేయాలా?',
-    en: "Remove Amma's photo and all settings from this phone?",
+    te: 'అమ్మ ఫోటో, రికార్డింగ్స్, మార్పులు అన్నీ తీసేయాలా?',
+    en: "Remove Amma's photo, recordings and all customisation from this phone?",
   },
   closeSheet: { te: 'సరే', en: 'Close' },
   whoseVoice: { te: 'ఎవరి గొంతు?', en: 'Whose voice?' },
@@ -98,11 +98,11 @@ export const UI = {
   voiceTitle: { te: 'అమ్మ గొంతు పెట్టు', en: "Add Amma's voice" },
   voiceSub: {
     te: 'ప్రతి మాట అమ్మ చేత చెప్పించి ఇక్కడే రికార్డ్ చెయ్యి, లేదా అమ్మ పంపిన వాట్సాప్ వాయిస్ నోట్ అప్‌లోడ్ చెయ్యి.',
-    en: 'Record Amma saying each line right here, or upload voice notes she sent you on WhatsApp.',
+    en: 'Record Amma saying each line right here, or upload voice notes sent to you on WhatsApp.',
   },
   voiceSkipNote: {
-    te: 'ఏ మాట పెట్టకపోతే, ఆ మాటకి మామూలు గొంతు వస్తుంది.',
-    en: 'Any line you skip uses the default voice.',
+    te: 'ఏ మాట పెట్టకపోతే, ఆ మాట స్క్రీన్ మీద మాత్రమే కనిపిస్తుంది.',
+    en: 'Any line you skip is shown on screen without a voice.',
   },
   voiceTune: {
     te: 'ప్రతి రికార్డింగ్‌ని మేమే సరిచేస్తాం: ముందు వెనక నిశ్శబ్దం తీసేసి, సౌండ్ సమంగా చేసి, గరగర తగ్గిస్తాం.',
@@ -112,7 +112,7 @@ export const UI = {
   voiceTips: [
     {
       te: 'అమ్మ పక్కన ఉంటే: 🎙 నొక్కి, అమ్మ ఆ మాట చెప్పగానే ⏹ నొక్కు.',
-      en: 'If Amma is with you: tap 🎙, let her say the line, then tap ⏹.',
+      en: 'If Amma is with you: tap 🎙, record the line, then tap ⏹.',
     },
     {
       te: 'ఫోన్ కాల్‌లో: అమ్మని స్పీకర్‌లో పెట్టి, ఇక్కడ రికార్డ్ చెయ్యి.',
@@ -120,7 +120,7 @@ export const UI = {
     },
     {
       te: 'వాట్సాప్‌లో: ఒక్కో మాట ఒక్కో వాయిస్ నోట్‌గా పంపమను. ఆ నోట్‌ని ఎక్కువసేపు నొక్కి → షేర్ → ఫైల్స్‌లో సేవ్ చెయ్యి. తర్వాత ఇక్కడ 📁 నొక్కి ఎంచుకో.',
-      en: 'On WhatsApp: ask her to send each line as its own voice note. Long-press it → Share → Save to Files, then tap 📁 here to pick it.',
+      en: 'On WhatsApp: ask Amma to send each line as its own voice note. Long-press it → Share → Save to Files, then tap 📁 here to pick it.',
     },
   ],
   recordedOf: { te: 'రికార్డ్ అయ్యాయి', en: 'recorded' },
@@ -150,26 +150,90 @@ export const UI = {
     en: "We couldn't hear a voice in that clip. Please try again.",
   },
   voiceDone: { te: 'ఇప్పటికి చాలు', en: 'Done for now' },
-  voiceSkip: { te: 'తర్వాత పెడతా, మామూలు గొంతు చాలు', en: "Later. Use the default voice for now" },
+  voiceSkip: { te: 'తర్వాత పెడతా', en: 'Later' },
   voiceChip: { te: 'అమ్మ గొంతు', en: "Amma's voice" },
   voiceChipAdd: { te: 'అమ్మ గొంతు పెట్టు', en: "Add Amma's voice" },
   groupStart: { te: 'మొదట్లో', en: 'At the start' },
   groupRitual: { te: 'దిష్టి తీసేటప్పుడు', en: 'During the dishti' },
   groupFinish: { te: 'చివరి పని', en: 'The last step' },
   groupEnd: { te: 'అయిపోయాక', en: 'At the end' },
+
+  // Customise screen
+  customise: { te: 'నీకు నచ్చినట్టు మార్చుకో', en: 'Customise' },
+  customiseSub: { te: 'మార్చినవన్నీ వెంటనే సేవ్ అవుతాయి', en: 'Every change is saved straight away' },
+  who: { te: 'దిష్టి ఎవరు తీస్తారు?', en: 'Who does the dishti?' },
+  outfit: { te: 'బట్టలు', en: 'Outfit' },
+  saree: { te: 'చీర', en: 'Saree' },
+  kurta: { te: 'కుర్తా', en: 'Kurta' },
+  look: { te: 'రంగులు', en: 'Colours' },
+  theme: { te: 'యాప్ రంగు', en: 'App theme' },
+  dressColor: { te: 'బట్టల రంగు', en: 'Outfit colour' },
+  blouseColor: { te: 'జాకెట్ రంగు', en: 'Blouse colour' },
+  skinColor: { te: 'చేతుల రంగు', en: 'Skin tone' },
+  hairColor: { te: 'జుట్టు రంగు', en: 'Hair colour' },
+  rounds: { te: 'ఎన్ని సార్లు తిప్పాలి?', en: 'How many rounds?' },
+  roundsSub: { te: 'తల చుట్టూ, ఎడమ, కుడి: ఒక్కో వైపు ఇన్ని సార్లు', en: 'For each movement: around, left and right' },
+  methods: { te: 'దిష్టి పద్ధతులు', en: 'Dishti methods' },
+  methodsSub: { te: 'చూపించు, దాచు, వరుస మార్చు, లేదా మీ ఇంటి పద్ధతి పెట్టు', en: 'Show, hide, reorder, or add the way your family does it' },
+  show: { te: 'చూపించు', en: 'Show' },
+  moveUp: { te: 'పైకి', en: 'Move up' },
+  edit: { te: 'మార్చు', en: 'Edit' },
+  addMethod: { te: 'మా ఇంటి పద్ధతి పెట్టు', en: 'Add our own method' },
+  editMethod: { te: 'పద్ధతి మార్చు', en: 'Edit method' },
+  fEmoji: { te: 'ఎమోజీ', en: 'Emoji' },
+  fName: { te: 'పేరు', en: 'Name' },
+  fHolding: { te: 'చేతిలో ఏం పట్టుకోవాలి?', en: 'What do you hold?' },
+  fItems: { te: 'కావాల్సినవి (లైన్‌కి ఒకటి)', en: 'What you need (one per line)' },
+  fSafety: { te: 'జాగ్రత్తలు (లైన్‌కి ఒకటి)', en: 'Safety notes (one per line)' },
+  fFinish: { te: 'చివరగా ఏం చెయ్యాలి?', en: 'What happens at the end?' },
+  fSpit: { te: 'మూడు సార్లు ఉమ్మే స్టెప్', en: 'Include the spit step' },
+  needName: { te: 'పేరు రాయి', en: 'Please enter a name' },
+  save: { te: 'సేవ్ చెయ్యి', en: 'Save' },
+  deleteMethod: { te: 'ఈ పద్ధతి తీసెయ్యి', en: 'Delete this method' },
+  resetMethod: { te: 'పాతదే పెట్టు', en: 'Restore original' },
+  deleteMethodConfirm: { te: 'ఈ పద్ధతి తీసేయాలా?', en: 'Delete this method and its recording?' },
+  resetMethodConfirm: { te: 'నువ్వు మార్చినవి తీసేసి పాతదే పెట్టాలా?', en: 'Undo your changes to this method?' },
+  defaultFinish: { te: 'వాడిన వస్తువులని ఇంటి బయట పారేసి, చేతులు కడుక్కో.', en: 'Throw the things you used away outside, then wash your hands.' },
+  words: { te: 'మాటలు', en: 'Words' },
+  wordsSub: { te: 'మీ ఇంట్లో ఎలా అంటారో అలా రాయి. ఖాళీగా వదిలేస్తే పాతదే ఉంటుంది.', en: 'Write them the way your family says them. Leave blank to keep the original.' },
+  blessing: { te: 'చివరి ఆశీర్వాదం', en: 'Final blessing' },
+  bgTitle: { te: 'నేపథ్య శబ్దం', en: 'Background sound' },
+  bgSub: { te: 'దిష్టి తీసేటప్పుడు మెల్లగా వినిపించే పాట లేదా గొంతు. 5 నిమిషాల లోపు.', en: 'A song or voice that plays softly during the dishti. Up to 5 minutes.' },
+  bgNone: { te: 'ఇంకా ఏమీ పెట్టలేదు', en: 'Nothing added yet' },
+  bgSet: { te: 'నీ ఫైల్ పెట్టావు ✓', en: 'Your file is set ✓' },
+  bgLong: { te: 'ఇది చాలా పొడవుగా ఉంది. 5 నిమిషాల లోపు ఉండాలి.', en: 'That file is too long. Please keep it under 5 minutes.' },
+  share: { te: 'కుటుంబానికి లింక్ పంపు', en: 'Share with family' },
+  shareNote: { te: 'పేరు, రంగులు, పద్ధతులు, మాటలు మాత్రమే వెళ్తాయి. ఫోటో, రికార్డింగ్స్ వెళ్ళవు.', en: 'Sends the name, colours, methods and words only. Never the photo or recordings.' },
+  copied: { te: 'లింక్ కాపీ అయ్యింది ✓', en: 'Link copied ✓' },
+  copyThis: { te: 'ఈ లింక్ కాపీ చేసుకో:', en: 'Copy this link:' },
+  resetAll: { te: 'అన్నీ మొదట్లోలా పెట్టు', en: 'Reset customisation' },
+  resetAllConfirm: { te: 'రంగులు, పద్ధతులు, మాటలు అన్నీ మొదట్లోలా పెట్టాలా? ఫోటో, రికార్డింగ్స్ ఉంటాయి.', en: 'Reset colours, methods and words? The photo and recordings are kept.' },
+  importTitle: { te: 'నీకు ఒక దిష్టి డిజైన్ వచ్చింది', en: 'Someone shared their dishti with you' },
+  importBody: { te: 'ఇది పెడితే, ఇప్పుడున్న రంగులు, పద్ధతులు, మాటలు మారిపోతాయి. నీ ఫోటో, రికార్డింగ్స్ అలాగే ఉంటాయి.', en: 'Using it replaces your current name, colours, methods and words. Your photo and recordings stay as they are.' },
+  importYes: { te: 'సరే, ఇది పెట్టు', en: 'Use this' },
+  importNo: { te: 'వద్దు', en: 'No thanks' },
+  importBad: { te: 'ఈ లింక్ సరిగ్గా లేదు. మళ్ళీ పంపమను.', en: 'This link is incomplete. Ask for it again.' },
 };
 
 export const COUNTS = [
   { te: 'ఒకటి', en: 'One' },
   { te: 'రెండు', en: 'Two' },
   { te: 'మూడు', en: 'Three' },
+  { te: 'నాలుగు', en: 'Four' },
+  { te: 'ఐదు', en: 'Five' },
+  { te: 'ఆరు', en: 'Six' },
+  { te: 'ఏడు', en: 'Seven' },
+  { te: 'ఎనిమిది', en: 'Eight' },
+  { te: 'తొమ్మిది', en: 'Nine' },
 ];
+// Voice cue key for each count.
+export const COUNT_KEYS = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
 
 // The three movements every method goes through, in order.
 export const PHASES = {
   around: {
     title: { te: 'తల చుట్టూ', en: 'Around your head' },
-    hint: { te: 'గుండ్రంగా మూడు సార్లు తిప్పు', en: 'Circle it three times' },
+    hint: { te: 'గుండ్రంగా {n} సార్లు తిప్పు', en: 'Circle it {n} times' },
   },
   left: {
     title: { te: 'ఎడమ వైపు', en: 'Left side' },
@@ -312,35 +376,15 @@ export const METHODS = [
   },
 ];
 
-// Voice cues: the lines Amma (or the default voice) says, in order.
-// These are also the script shown on the "Add Amma's voice" screen.
-// Only real recordings are ever played, never a synthetic voice.
-export const VOICE_SCRIPT = {
+// The lines spoken during the ritual. Counts and each method's last step are
+// added in custom.js, because they depend on what the user has chosen.
+// {n} becomes the number of rounds. Only real recordings are ever played.
+export const LINES = {
   welcome: { te: 'రా కన్నా, దిష్టి తీసేస్తాను.', en: 'Come here, dear. Let me take the evil eye off you.' },
   ready: { te: 'ఫోన్ ముందు నిలబడు కన్నా. కుడి చేతిలో పట్టుకో.', en: 'Stand in front of the phone, dear. Hold it in your right hand.' },
-  around: { te: 'ముందు తల చుట్టూ మూడు సార్లు తిప్పు.', en: 'First, circle it around your head three times.' },
+  around: { te: 'ముందు తల చుట్టూ {n} సార్లు తిప్పు.', en: 'First, circle it around your head {n} times.' },
   left: { te: 'ఇప్పుడు ఎడమ వైపు, తల నుంచి కాళ్ళ దాకా.', en: 'Now the left side, from head to toe.' },
   right: { te: 'ఇప్పుడు కుడి వైపు.', en: 'Now the right side.' },
-  one: COUNTS[0],
-  two: COUNTS[1],
-  three: COUNTS[2],
   spit: { te: 'ఇప్పుడు మూడు సార్లు ఉమ్ము. థూ, థూ, థూ.', en: 'Now spit on it three times. Thoo, thoo, thoo.' },
-  finish_coconut: METHODS[0].finish,
-  finish_salt: METHODS[1].finish,
-  finish_chilli: METHODS[2].finish,
-  finish_aarathi: METHODS[3].finish,
-  finish_lemon: METHODS[4].finish,
   done: { te: 'అయిపోయింది కన్నా. దిష్టి అంతా పోయింది. హాయిగా ఉండు.', en: 'All done, dear. The evil eye is gone. Be happy.' },
 };
-
-// Which part of the ritual each cue belongs to (for the recording screen).
-export const VOICE_GROUPS = [
-  { title: UI.groupStart, keys: ['welcome', 'ready'] },
-  { title: UI.groupRitual, keys: ['around', 'left', 'right', 'one', 'two', 'three', 'spit'] },
-  {
-    title: UI.groupFinish,
-    keys: METHODS.map((m) => 'finish_' + m.id),
-    labels: Object.fromEntries(METHODS.map((m) => ['finish_' + m.id, `${m.emoji} `])),
-  },
-  { title: UI.groupEnd, keys: ['done'] },
-];
